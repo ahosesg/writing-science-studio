@@ -1,13 +1,20 @@
 import { useState } from 'react';
-import { Check, ClipboardCopy, Trash2 } from 'lucide-react';
+import { Check, ClipboardCopy, Cloud, Trash2 } from 'lucide-react';
 import type { SessionRecord } from '../types/schimel';
 
 interface ProgressDashboardProps {
   sessions: SessionRecord[];
+  isSynced: boolean;
+  onSignIn: () => void;
   onDeleteSession: (id: string) => void;
 }
 
-export function ProgressDashboard({ sessions, onDeleteSession }: ProgressDashboardProps) {
+export function ProgressDashboard({
+  sessions,
+  isSynced,
+  onSignIn,
+  onDeleteSession,
+}: ProgressDashboardProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const avg = (values: Array<number | undefined>) => {
@@ -82,7 +89,33 @@ export function ProgressDashboard({ sessions, onDeleteSession }: ProgressDashboa
       </div>
 
       <div className="surface">
-        <div className="eyebrow">HISTÓRICO DE SESSÕES (LOCALSTORAGE)</div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '0.75rem',
+            flexWrap: 'wrap',
+            marginBottom: '0.5rem',
+          }}
+        >
+          <div className="eyebrow" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            <Cloud size={13} />
+            {isSynced
+              ? 'HISTÓRICO SINCRONIZADO NA NUVEM (CELULAR & COMPUTADOR)'
+              : 'HISTÓRICO LOCAL · ENTRE COM GOOGLE PARA SINCRONIZAR'}
+          </div>
+          {!isSynced && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ padding: '0.32rem 0.65rem', fontSize: '0.76rem' }}
+              onClick={onSignIn}
+            >
+              Sincronizar com Google
+            </button>
+          )}
+        </div>
         {sessions.length === 0 ? (
           <p style={{ color: 'var(--ink-secondary)', marginTop: '0.6rem' }}>
             Nenhuma sessão avaliada ainda. Complete uma atividade no{' '}

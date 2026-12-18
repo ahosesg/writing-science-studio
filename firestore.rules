@@ -1,0 +1,108 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection study_sessions (ID: auto/client string) -> fields:
+//     ownerId: string (required, immutable, <= 128), createdAt: string (required, immutable, <= 40),
+//     kind: string ('reading'|'writing', required), title: string (required, <= 200),
+//     domain: string (required, <= 100), modeOrLayer: string (required, <= 120),
+//     overallScore: number (required, 0..10), macroScore: number (optional, 0..10),
+//     mesoScore: number (optional, 0..10), microScore: number (optional, 0..10),
+//     deliberateTarget: string (required, <= 600), markdownExport: string (required, <= 12000)
+// - Collection user_states (ID: userId == request.auth.uid) -> fields:
+//     uid: string (required, immutable, <= 128), completedPassageIds: list (required, <= 200),
+//     model: string (required, enum), language: string (required, 'pt-BR'|'en'),
+//     updatedAt: string (required, <= 40)
+//
+// Access Matrix:
+// - study_sessions -> get/list/delete: owner (resource.data.ownerId == request.auth.uid);
+//                     create: owner (request.resource.data.ownerId == request.auth.uid) + isValidStudySession;
+//                     update: denied (immutable records)
+// - user_states    -> get/delete: owner (request.auth.uid == userId); list: denied;
+//                     create: owner (uid == userId) + isValidUserState;
+//                     update: owner + immutable uid + isValidUserState
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidScore(val) {
+      return val is number && val >= 0 && val <= 10;
+    }
+
+    function isValidOptionalScore(data, key) {
+      return !(key in data) || isValidScore(data[key]);
+    }
+
+    function isValidStudySession(data) {
+      return data.keys().hasAll([
+          'ownerId', 'createdAt', 'kind', 'title', 'domain',
+          'modeOrLayer', 'overallScore', 'deliberateTarget', 'markdownExport'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'createdAt', 'kind', 'title', 'domain',
+          'modeOrLayer', 'overallScore', 'macroScore', 'mesoScore', 'microScore',
+          'deliberateTarget', 'markdownExport'
+        ])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 40
+        && data.kind is string && (data.kind == 'reading' || data.kind == 'writing')
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.domain is string && data.domain.size() > 0 && data.domain.size() <= 100
+        && data.modeOrLayer is string && data.modeOrLayer.size() > 0 && data.modeOrLayer.size() <= 120
+        && isValidScore(data.overallScore)
+        && isValidOptionalScore(data, 'macroScore')
+        && isValidOptionalScore(data, 'mesoScore')
+        && isValidOptionalScore(data, 'microScore')
+        && data.deliberateTarget is string && data.deliberateTarget.size() <= 600
+        && data.markdownExport is string && data.markdownExport.size() <= 12000;
+    }
+
+    function isValidUserState(data) {
+      return data.keys().hasAll(['uid', 'completedPassageIds', 'model', 'language', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'completedPassageIds', 'model', 'language', 'updatedAt'])
+        && data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128
+        && data.completedPassageIds is list
+        && data.completedPassageIds.size() <= 200
+        && data.completedPassageIds.toSet().size() == data.completedPassageIds.size()
+        && data.model is string
+        && (data.model == 'gemini-3.5-flash-lite'
+            || data.model == 'gemini-3.5-flash'
+            || data.model == 'gemini-3.5-pro')
+        && data.language is string && (data.language == 'pt-BR' || data.language == 'en')
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 40;
+    }
+
+    match /study_sessions/{sessionId} {
+      allow get, list, delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidStudySession(request.resource.data);
+      allow update: if false;
+    }
+
+    match /user_states/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidUserState(request.resource.data);
+      allow update: if isOwner(userId)
+        && areImmutableFieldsUnchanged(['uid'])
+        && isValidUserState(request.resource.data);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
