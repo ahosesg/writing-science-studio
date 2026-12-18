@@ -88,7 +88,10 @@ export type WritingMode =
   | 'paragrafo_cirurgico'
   | 'resumo_ocar'
   | 'introducao_funil'
+  | 'analise_resultados'
+  | 'discussao_completa'
   | 'discussao_limitacoes'
+  | 'conclusao_resolution'
   | 'sintese_executiva'
   | 'condensing';
 

@@ -114,7 +114,13 @@ export function WritingStudio({
     setError(null);
     setShowReference(false);
     try {
-      const result = await evaluateWritingWithGemini(settings, currentMode.label, topic, plan);
+      const result = await evaluateWritingWithGemini(
+        settings,
+        mode,
+        currentMode.label,
+        topic,
+        plan
+      );
       setEvaluation(result);
       onSaveSession({
         id: `write-${Date.now()}`,

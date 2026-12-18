@@ -76,6 +76,24 @@ export const WRITING_MODES: Array<{
     schimelRef: 'Schimel, Caps. 5, 6 e 7',
   },
   {
+    id: 'analise_resultados',
+    label: 'Resultados (Dados → Narrativa)',
+    shortDesc: 'Transforme dados numéricos em narrativa seletiva: comece pelo achado, não pela tabela.',
+    targetWords: '130–200 palavras',
+    defaultPrompt:
+      'Escreva uma subseção de Resultados a partir dos dados abaixo (comece pelo achado central — evite abrir com "A Tabela 1 mostra..."):\n• Bioespuma de Buriti: PCF = 1,42 kg CO₂e/kg | Custo = R$ 18,50/kg | Renda extrativista local = +38% na renda familiar\n• EPS Convencional (Isopor): PCF = 4,15 kg CO₂e/kg | Custo = R$ 12,20/kg | Renda local = 0%\n• Fibra Moldada Reciclada: PCF = 1,95 kg CO₂e/kg | Custo = R$ 15,80/kg | Renda local = +12% (cooperativas)\n• Observação: 61% das emissões da Bioespuma vêm da secagem térmica a gás GLP.',
+    schimelRef: 'Schimel, Cap. 8 (Action & Results)',
+  },
+  {
+    id: 'discussao_completa',
+    label: 'Discussão (Mecanismo + Literatura)',
+    shortDesc: 'Domine os 4 movimentos: resposta direta, mecanismo causal, contraste com literatura e limite.',
+    targetWords: '180–280 palavras',
+    defaultPrompt:
+      'Construa 2 a 3 parágrafos de Discussão conectando achado, mecanismo, literatura (sem virar "catálogo de autores") e limitação:\n• Seu achado: A bioespuma de buriti reduziu a PCF em 66% frente ao EPS, mas perdeu em custo (+52%). A secagem a GLP concentrou 61% das emissões.\n• Literatura convergente: Silva et al. (2024) acharam redução de 58% em bioespumas amazônicas.\n• Literatura divergente: Chen et al. (2023) reportaram redução de apenas 24% em bioespumas na Ásia (matriz elétrica a carvão + frete longo).\n• Limitação: Fatores de emissão dos aditivos ligantes vieram de base secundária (ecoinvent).',
+    schimelRef: 'Schimel, Caps. 8, 9 e 18',
+  },
+  {
     id: 'discussao_limitacoes',
     label: 'Discussão & Limitações',
     shortDesc: 'Apresente limitações metodológicas com rigor e credibilidade, sem minar a contribuição.',
@@ -83,6 +101,15 @@ export const WRITING_MODES: Array<{
     defaultPrompt:
       'Discuta as limitações de um inventário de GEE que combinou dados primários de energia com fatores secundários do ecoinvent para insumos químicos.',
     schimelRef: 'Schimel, Cap. 18 (Dealing with Limitations)',
+  },
+  {
+    id: 'conclusao_resolution',
+    label: 'Conclusão / Resolution',
+    shortDesc: 'Feche o arco OCAR voltando ao Opening, sem repetir o Resumo e sem clichês genéricos.',
+    targetWords: '110–170 palavras',
+    defaultPrompt:
+      'Escreva a Conclusão (Resolution) fechando o arco abaixo (responda à Challenge, reconecte ao Opening e evite "mais estudos são necessários"):\n• Opening (Território): Cidades tropicais enfrentam ilhas de calor que agravam riscos cardiovasculares e gastos públicos em saúde.\n• Challenge (Lacuna): Faltam evidências de quanto corredores verdes urbanos reduzem simultaneamente temperatura de superfície e vulnerabilidade socioeconômica.\n• Achado principal: Bairros de baixa renda que receberam +18% de cobertura arbórea tiveram queda média de 2,4 °C na temperatura de superfície e −19% em internações por estresse térmico em 3 anos, a um custo 4× menor que soluções cinzas de drenagem.',
+    schimelRef: 'Schimel, Cap. 9 (Resolution)',
   },
   {
     id: 'sintese_executiva',
@@ -347,6 +374,129 @@ export const CURATED_PASSAGES: PracticePassage[] = [
       },
     ],
   },
+  {
+    id: 'resultados-discussao-bioespuma',
+    title: 'Resultados & Discussão: Desempenho Climático e Social da Bioespuma',
+    sourceLabel: 'Modelo de Discussão Q1 · Mecanismo + Literatura + Limite',
+    domain: 'Sustentabilidade (Ambiental, Social e Econômica)',
+    arcType: 'OCAR',
+    paragraphs: [
+      {
+        id: 'rd1',
+        expectedMacro: 'Action (Ação/Método)',
+        expectedMeso: 'Evidência',
+        flowNote: 'Cap. 8 (Lead with the finding): começa pelo achado principal e usa os números como suporte, sem abrir com "A Tabela 1 mostra".',
+        sentences: [
+          {
+            id: 'rd1-s1',
+            text: 'A bioespuma de buriti reduziu em 66% a pegada de carbono por quilograma em comparação ao poliestireno expandido convencional (1,42 contra 4,15 kg CO₂e/kg).',
+            expectedMicro: 'topico_frasal',
+            note: 'Achado primeiro, número como evidência integrada.',
+          },
+          {
+            id: 'rd1-s2',
+            text: 'Além do ganho climático, a cadeia extrativista elevou em 38% a renda média das famílias coletoras, embora o custo unitário de produção tenha permanecido 52% superior ao do polímero fóssil.',
+            expectedMicro: 'desenvolvimento',
+          },
+          {
+            id: 'rd1-s3',
+            text: 'Esse contraste mostra que o gargalo para adoção em escala deixou de ser ambiental e passou a ser econômico-energético.',
+            expectedMicro: 'fechamento',
+            note: 'Ponte Old-to-New que prepara o mecanismo no §2.',
+          },
+        ],
+      },
+      {
+        id: 'rd2',
+        expectedMacro: 'Action (Ação/Método)',
+        expectedMeso: 'Virada',
+        flowNote: 'Mecanismo causal + diálogo sintético com a literatura (explica o PORQUÊ da divergência sem virar catálogo de citações).',
+        sentences: [
+          {
+            id: 'rd2-s1',
+            text: 'A decomposição por etapa revela que 61% das emissões da bioespuma decorrem da secagem térmica movida a gás liquefeito de petróleo.',
+            expectedMicro: 'topico_frasal',
+          },
+          {
+            id: 'rd2-s2',
+            text: 'Esse mecanismo explica por que nossos ganhos climáticos se aproximam dos 58% observados em bioespumas amazônicas com energia renovável, mas superam amplamente os 24% reportados em cadeias asiáticas dependentes de matriz elétrica a carvão.',
+            expectedMicro: 'desenvolvimento',
+            note: 'Síntese comparativa com a literatura orientada por mecanismo.',
+          },
+          {
+            id: 'rd2-s3',
+            text: 'Substituir o secador a gás por secagem solar híbrida reduziria simultaneamente o custo operacional e o principal hotspot carbônico do processo.',
+            expectedMicro: 'fechamento',
+          },
+        ],
+      },
+      {
+        id: 'rd3',
+        expectedMacro: 'Action (Ação/Método)',
+        expectedMeso: 'Contra-argumento',
+        flowNote: 'Cap. 18 (Limitação calibrada): posiciona a limitação no meio da discussão, delimita seu alcance e preserva a validade da conclusão.',
+        sentences: [
+          {
+            id: 'rd3-s1',
+            text: 'Como os aditivos ligantes representaram apenas 4% da massa do produto e utilizaram fatores secundários de emissão, pequenas incertezas persistem nessa parcela do inventário.',
+            expectedMicro: 'topico_frasal',
+          },
+          {
+            id: 'rd3-s2',
+            text: 'Contudo, uma análise de sensibilidade de ±30% nesses fatores altera a pegada total em menos de 3%, sem modificar a superioridade climática da rota biológica.',
+            expectedMicro: 'desenvolvimento',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'conclusao-resolution-clima',
+    title: 'Conclusão: Corredores Verdes, Calor Urbano e Equidade Social',
+    sourceLabel: 'Modelo de Conclusão (Resolution) · Schimel Cap. 9',
+    domain: 'Sustentabilidade (Ambiental, Social e Econômica)',
+    arcType: 'OCAR',
+    paragraphs: [
+      {
+        id: 'cr1',
+        expectedMacro: 'Resolution (Resolução)',
+        expectedMeso: 'Tese',
+        flowNote: 'Cap. 9 (Resolution): responde diretamente à lacuna (Challenge) em vez de copiar o Abstract.',
+        sentences: [
+          {
+            id: 'cr1-s1',
+            text: 'Ampliar em 18% a cobertura arbórea em bairros periféricos reduz a temperatura de superfície em 2,4 °C e corta em 19% as internações por estresse térmico em três anos.',
+            expectedMicro: 'topico_frasal',
+            note: 'Resposta direta à pergunta central do estudo.',
+          },
+          {
+            id: 'cr1-s2',
+            text: 'Mais do que um benefício microclimático isolado, a infraestrutura verde entregou esse retorno a um quarto do custo das obras convencionais de drenagem e pavimentação fria.',
+            expectedMicro: 'desenvolvimento',
+          },
+        ],
+      },
+      {
+        id: 'cr2',
+        expectedMacro: 'Resolution (Resolução)',
+        expectedMeso: 'Implicação',
+        flowNote: 'Fecha o arco voltando ao Opening (saúde pública e desigualdade) e termina com implicação concreta — sem clichê genérico.',
+        sentences: [
+          {
+            id: 'cr2-s1',
+            text: 'Esses resultados reposicionam a arborização urbana de despesa paisagística para política preventiva de saúde pública e justiça climática.',
+            expectedMicro: 'topico_frasal',
+          },
+          {
+            id: 'cr2-s2',
+            text: 'Para prefeituras sob restrição fiscal, priorizar corredores verdes em áreas de maior vulnerabilidade social oferece a via mais custo-efetiva para proteger populações expostas ao aquecimento extremo.',
+            expectedMicro: 'fechamento',
+            note: 'Take-home memorável (Sticky Resolution) conectando ambiental, social e econômico.',
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 export const SCHIMEL_CHEATSHEET = [
@@ -363,6 +513,20 @@ export const SCHIMEL_CHEATSHEET = [
     title: 'OCAR vs. LD/LDR (calibrado pelo público)',
     summary:
       'Para artigos Q1 e teses, use OCAR: Opening (território e personagens) → Funnel → Challenge (pergunta/lacuna) → Action (métodos e resultados) → Resolution (conclusão). Para executivos e público geral (Cap. 20), inverta para LD/LDR: comece pelo Lead (conclusão) e depois desenvolva.',
+  },
+  {
+    layer: 'Resultados & Discussão',
+    chapter: 'Cap. 8',
+    title: 'Do Dado ao Mecanismo (sem "catálogo de autores")',
+    summary:
+      'Nos Resultados, comece pelo achado e use a tabela/figura como apoio entre parênteses (evite abrir com "A Tabela 1 mostra..."). Na Discussão, siga 4 movimentos: (1) resposta direta à lacuna, (2) mecanismo causal, (3) diálogo sintético com a literatura explicando divergências e (4) limitação calibrada.',
+  },
+  {
+    layer: 'Conclusão (Resolution)',
+    chapter: 'Cap. 9',
+    title: 'Fechando o Arco sem Repetir o Resumo',
+    summary:
+      'A Conclusão responde à Challenge e reconecta o achado ao problema amplo do Opening. Evite copiar o Abstract, fazer overclaiming além dos dados ou terminar com clichês vazios como "mais estudos são necessários". Termine com implicação clara e agenda concreta.',
   },
   {
     layer: 'Mesoestrutura',
