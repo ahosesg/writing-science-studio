@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "StudySession": {
+      "title": "Study Session",
+      "description": "A completed reading analysis or writing practice evaluation synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the session owner.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp.",
+          "maxLength": 40
+        },
+        "kind": {
+          "type": "string",
+          "description": "Session type: reading or writing.",
+          "pattern": "^(reading|writing)$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short title of the practice session.",
+          "maxLength": 200
+        },
+        "domain": {
+          "type": "string",
+          "description": "Research domain label.",
+          "maxLength": 100
+        },
+        "modeOrLayer": {
+          "type": "string",
+          "description": "Writing mode or reading arc label.",
+          "maxLength": 120
+        },
+        "overallScore": {
+          "type": "number",
+          "description": "Overall score from 0 to 10."
+        },
+        "macroScore": {
+          "type": "number",
+          "description": "Optional macrostructure score from 0 to 10."
+        },
+        "mesoScore": {
+          "type": "number",
+          "description": "Optional mesostructure score from 0 to 10."
+        },
+        "microScore": {
+          "type": "number",
+          "description": "Optional microstructure score from 0 to 10."
+        },
+        "deliberateTarget": {
+          "type": "string",
+          "description": "Single deliberate-practice micro-target for the next session.",
+          "maxLength": 600
+        },
+        "markdownExport": {
+          "type": "string",
+          "description": "Formatted Notion Markdown export of the evaluation.",
+          "maxLength": 12000
+        }
+      },
+      "required": [
+        "ownerId",
+        "createdAt",
+        "kind",
+        "title",
+        "domain",
+        "modeOrLayer",
+        "overallScore",
+        "deliberateTarget",
+        "markdownExport"
+      ]
+    },
+    "UserState": {
+      "title": "User Study State",
+      "description": "Per-user synced reading progress and studio preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "maxLength": 128
+        },
+        "completedPassageIds": {
+          "type": "array",
+          "description": "IDs of curated reading passages already completed by the user."
+        },
+        "model": {
+          "type": "string",
+          "description": "Preferred Gemini model ID.",
+          "pattern": "^(gemini-3[.]5-flash-lite|gemini-3[.]5-flash|gemini-3[.]5-pro)$"
+        },
+        "language": {
+          "type": "string",
+          "description": "Preferred study language.",
+          "pattern": "^(pt-BR|en)$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO-8601 last update timestamp.",
+          "maxLength": 40
+        }
+      },
+      "required": ["uid", "completedPassageIds", "model", "language", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/study_sessions/{sessionId}": {
+      "schema": "StudySession",
+      "description": "Private per-user completed reading and writing evaluation records."
+    },
+    "/user_states/{userId}": {
+      "schema": "UserState",
+      "description": "Private per-user study progress and preferences synced across devices."
+    }
+  }
+}
