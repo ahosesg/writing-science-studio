@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, ExternalLink, Loader2, Trash2, X } from 'lucide-react';
-import { RESEARCH_DOMAINS } from '../data/curatedPassages';
 import { testGeminiConnection } from '../services/gemini';
-import type { AppSettings, GeminiModel, ResearchDomain, StudyLanguage } from '../types/schimel';
+import type { AppSettings, GeminiModel, StudyLanguage } from '../types/schimel';
 
 interface SettingsModalProps {
   settings: AppSettings;
@@ -49,7 +48,7 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
           }}
         >
           <div>
-            <div className="eyebrow">GOOGLE AI STUDIO &amp; PERFIL</div>
+            <div className="eyebrow">GOOGLE AI STUDIO · GEMINI</div>
             <h2 style={{ margin: 0, fontSize: '1.25rem' }}>Configurações do Estúdio</h2>
           </div>
           <button type="button" className="btn btn-ghost" onClick={onClose} aria-label="Fechar">
@@ -76,7 +75,7 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
                 href="https://aistudio.google.com/apikey"
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: 'var(--accent-primary)', fontWeight: 600 }}
+                style={{ color: 'var(--accent)', fontWeight: 600 }}
               >
                 aistudio.google.com/apikey <ExternalLink size={11} style={{ display: 'inline' }} />
               </a>
@@ -94,9 +93,9 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
                 value={draft.model}
                 onChange={(e) => setDraft({ ...draft, model: e.target.value as GeminiModel })}
               >
-                <option value="gemini-2.5-flash">gemini-2.5-flash (rápido)</option>
-                <option value="gemini-2.5-pro">gemini-2.5-pro (profundo)</option>
-                <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (recomendado)</option>
+                <option value="gemini-3.5-flash">gemini-3.5-flash (equilibrado)</option>
+                <option value="gemini-3.5-pro">gemini-3.5-pro (análise profunda)</option>
               </select>
             </div>
 
@@ -114,24 +113,6 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
                 <option value="en">English (Academic)</option>
               </select>
             </div>
-          </div>
-
-          <div>
-            <label className="field-label" htmlFor="research-domain">
-              Área de Pesquisa Padrão
-            </label>
-            <select
-              id="research-domain"
-              className="select"
-              value={draft.domain}
-              onChange={(e) => setDraft({ ...draft, domain: e.target.value as ResearchDomain })}
-            >
-              {RESEARCH_DOMAINS.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
           </div>
 
           {testResult && (

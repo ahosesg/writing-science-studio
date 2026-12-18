@@ -7,13 +7,7 @@ import type {
   WritingMode,
 } from '../types/schimel';
 
-export const RESEARCH_DOMAINS: ResearchDomain[] = [
-  'Ciências Ambientais & ESG',
-  'Avaliação do Ciclo de Vida (ACV) & Pegada de Carbono',
-  'Geoprocessamento & Sensoriamento Remoto',
-  'Qualidade do Ar & Mudanças Climáticas',
-  'Tema Livre / Interdisciplinar',
-];
+export const DEFAULT_DOMAIN: ResearchDomain = 'Sustentabilidade (Ambiental, Social e Econômica)';
 
 export const AUDIENCE_OPTIONS: Array<{
   value: AudienceType;
@@ -137,7 +131,7 @@ export const CURATED_PASSAGES: PracticePassage[] = [
     id: 'pcf-ciclo-vida',
     title: 'Perspectiva de Ciclo de Vida e Transferência de Impactos (PCF)',
     sourceLabel: 'Inspirado em Apostila PCF (SENAI) · Padrão OCAR / Funil',
-    domain: 'Avaliação do Ciclo de Vida (ACV) & Pegada de Carbono',
+    domain: 'Sustentabilidade (Ambiental, Social e Econômica)',
     arcType: 'Funil',
     paragraphs: [
       {
@@ -221,7 +215,7 @@ export const CURATED_PASSAGES: PracticePassage[] = [
     id: 'qualidade-ar-rf',
     title: 'Estimativa Orbital de MP2,5 em Regiões Costeiras Tropicais',
     sourceLabel: 'Modelo de Abstract Científico Q1 · Arco OCAR',
-    domain: 'Qualidade do Ar & Mudanças Climáticas',
+    domain: 'Sustentabilidade (Ambiental, Social e Econômica)',
     arcType: 'OCAR',
     paragraphs: [
       {
@@ -307,7 +301,7 @@ export const CURATED_PASSAGES: PracticePassage[] = [
     id: 'escopo3-executivo',
     title: 'Por que o Escopo 3 Define o Risco Climático Industrial',
     sourceLabel: 'Síntese Executiva ESG · Pirâmide Invertida (LD/LDR)',
-    domain: 'Ciências Ambientais & ESG',
+    domain: 'Sustentabilidade (Ambiental, Social e Econômica)',
     arcType: 'LD/LDR',
     paragraphs: [
       {

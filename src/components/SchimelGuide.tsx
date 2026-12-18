@@ -3,11 +3,11 @@ import { SCHIMEL_CHEATSHEET } from '../data/curatedPassages';
 export function SchimelGuide() {
   return (
     <section>
-      <div className="page-header">
+      <div className="doc-top-bar">
         <div>
           <div className="eyebrow">REFERÊNCIA METODOLÓGICA · SCHIMEL (2012)</div>
-          <h1 className="page-title">Guia Rápido: Writing Science &amp; Storytelling</h1>
-          <p className="page-desc">
+          <h1 className="doc-title">Guia Rápido: Writing Science &amp; Storytelling</h1>
+          <p className="doc-subtitle">
             Síntese operacional dos princípios de Joshua Schimel (2012) e do seu protocolo de
             marcação em PDFs para consulta durante a leitura e a redação.
           </p>
