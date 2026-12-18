@@ -208,24 +208,56 @@ export async function generateWritingChallenge(
   audience: AudienceType
 ): Promise<{ topic: string; contextBrief: string; starterText?: string }> {
   const langLabel = settings.language === 'en' ? 'English (academic)' : 'Português do Brasil';
+
+  const modeExtra: Partial<Record<WritingMode, string>> = {
+    analise_resultados:
+      'Inclua no contextBrief um mini-conjunto de 3 a 4 linhas com dados numéricos comparativos (ambiental, social e econômico) + 1 observação de hotspot para o pesquisador transformar em narrativa orientada pelo achado (sem abrir com "A Tabela 1 mostra...").',
+    discussao_completa:
+      'Inclua no contextBrief: (1) Achado principal numérico, (2) 1 referência convergente, (3) 1 referência divergente com possível causa, e (4) 1 limitação metodológica para o pesquisador construir uma Discussão completa sem virar "catálogo de autores".',
+    conclusao_resolution:
+      'Inclua no contextBrief explicitamente 3 bullets: "Opening (Território)", "Challenge (Lacuna)" e "Achado principal", para o pesquisador praticar o fechamento do arco (Resolution) sem copiar o Resumo nem usar "mais estudos são necessários".',
+  };
+
   const system = `Você cria desafios curtos e realistas de escrita científica baseados em Joshua Schimel (2012).
 Responda APENAS com JSON válido:
 {
   "topic": "Título curto do desafio",
-  "contextBrief": "Instrução objetiva (2-3 frases) com dados fictícios plausíveis ou cenário real para o pesquisador escrever.",
+  "contextBrief": "Instrução objetiva com dados fictícios plausíveis ou cenário real em Sustentabilidade (ambiental, social e econômica) para o pesquisador escrever. Pode usar quebras de linha e bullets (•).",
   "starterText": "Apenas se a modalidade for condensing: um parágrafo prolixo de 75-100 palavras com nominalizações e voz passiva para o usuário enxugar em 30%. Caso contrário, string vazia."
 }`;
 
-  const prompt = `Gere um desafio na modalidade "${mode}" para o público "${audience}", na área "${domain}", idioma ${langLabel}.`;
+  const prompt = `Gere um desafio na modalidade "${mode}" para o público "${audience}", na área "${domain}", idioma ${langLabel}. ${
+    modeExtra[mode] || ''
+  }`;
   return callGeminiJson(settings, system, prompt);
 }
 
+const MODE_RUBRIC_ADDONS: Partial<Record<WritingMode, string>> = {
+  analise_resultados: `
+Critérios cirúrgicos adicionais para RESULTADOS (Schimel, Cap. 8):
+- Sinalize se o texto abre de forma fraca ("A Tabela 1 mostra...", "Os resultados indicam que...") em vez de liderar com o achado principal.
+- Avalie se os números sustentam a narrativa (seletividade e hierarquia) em vez de listar todos os valores mecanicamente sem interpretação de padrão.`,
+  discussao_completa: `
+Critérios cirúrgicos adicionais para DISCUSSÃO (Schimel, Caps. 8, 9 e 18):
+- Verifique os 4 movimentos: (1) resposta direta à lacuna, (2) mecanismo causal ("por quê?"), (3) diálogo sintético com a literatura (penalize "efeito catálogo de citações": "Fulano achou X; Ciclano achou Y" sem explicar convergência/divergência) e (4) limitação calibrada que delimita alcance sem destruir o estudo.
+- Sinalize se o autor apenas repetiu os números dos Resultados sem elevá-los a significado científico.`,
+  discussao_limitacoes: `
+Critérios cirúrgicos adicionais para LIMITAÇÕES (Schimel, Cap. 18):
+- Verifique se o autor delimita com precisão o que a limitação afeta e o que NÃO invalida, sem tom defensivo nem derrotista no encerramento.`,
+  conclusao_resolution: `
+Critérios cirúrgicos adicionais para CONCLUSÃO / RESOLUTION (Schimel, Cap. 9):
+- Verifique se o texto fecha o arco voltando explicitamente ao Opening e respondendo à Challenge.
+- Penalize: (a) cópia/repetição do Abstract, (b) overclaiming (extrapolar além do que os dados sustentam) e (c) fechamento genérico/clichê do tipo "mais estudos são necessários" sem agenda concreta.`,
+};
+
 export async function evaluateWritingWithGemini(
   settings: AppSettings,
+  mode: WritingMode,
   modeLabel: string,
   topic: string,
   plan: WritingPlan
 ): Promise<WritingEvaluation> {
+  const modeAddon = MODE_RUBRIC_ADDONS[mode] || '';
   const system = `Você é um parecerista e mentor de escrita científica especialista em Joshua Schimel (2012, "Writing Science").
 Avalie o texto do pesquisador confrontando-o com o planejamento em 5 passos:
 1) O que queria apresentar (Take-home / Sticky Story - SUCCES)
@@ -233,6 +265,7 @@ Avalie o texto do pesquisador confrontando-o com o planejamento em 5 passos:
 3) Macroestrutura (abertura, funil, desafio/lacuna, ação, resolução)
 4) Mesoestrutura (unidade de parágrafo, progressão Old-to-New, transições)
 5) Microestrutura (Topic/Stress position, verbos de ação, eliminação de nominalizações, concisão)
+${modeAddon}
 
 Regra pedagógica: seja cirúrgico, honesto e prático. Não elogie genericamente. Aponte trechos literais do texto do usuário nas anotações.
 Responda APENAS em JSON válido (em Português do Brasil):
