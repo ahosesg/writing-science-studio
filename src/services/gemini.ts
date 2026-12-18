@@ -21,7 +21,7 @@ async function callGeminiJson<T>(
 ): Promise<T> {
   if (!settings.apiKey.trim()) {
     throw new Error(
-      'Chave da Gemini API não configurada. Clique em "API Gemini" no topo para colar sua chave do Google AI Studio.'
+      'Chave da Gemini API não configurada. Clique em "API Gemini" na barra lateral para colar sua chave do Google AI Studio.'
     );
   }
 

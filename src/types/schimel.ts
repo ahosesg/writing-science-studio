@@ -1,15 +1,13 @@
 export type AppTab = 'reading' | 'writing' | 'guide' | 'progress';
 
-export type ResearchDomain =
-  | 'Ciências Ambientais & ESG'
-  | 'Avaliação do Ciclo de Vida (ACV) & Pegada de Carbono'
-  | 'Geoprocessamento & Sensoriamento Remoto'
-  | 'Qualidade do Ar & Mudanças Climáticas'
-  | 'Tema Livre / Interdisciplinar';
+export type ResearchDomain = 'Sustentabilidade (Ambiental, Social e Econômica)';
 
 export type StudyLanguage = 'pt-BR' | 'en';
 
-export type GeminiModel = 'gemini-2.5-flash' | 'gemini-2.5-pro' | 'gemini-2.0-flash';
+export type GeminiModel =
+  | 'gemini-3.5-flash-lite'
+  | 'gemini-3.5-flash'
+  | 'gemini-3.5-pro';
 
 export interface AppSettings {
   apiKey: string;

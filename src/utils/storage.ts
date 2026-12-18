@@ -3,10 +3,12 @@ import type { AppSettings, SessionRecord } from '../types/schimel';
 const SETTINGS_KEY = 'wss_settings_v1';
 const SESSIONS_KEY = 'wss_sessions_v1';
 
+const DEPRECATED_MODELS = new Set(['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']);
+
 export const DEFAULT_SETTINGS: AppSettings = {
   apiKey: '',
-  model: 'gemini-2.5-flash',
-  domain: 'Ciências Ambientais & ESG',
+  model: 'gemini-3.5-flash-lite',
+  domain: 'Sustentabilidade (Ambiental, Social e Econômica)',
   language: 'pt-BR',
 };
 
@@ -14,7 +16,12 @@ export function loadSettings(): AppSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    if (DEPRECATED_MODELS.has(merged.model)) {
+      merged.model = DEFAULT_SETTINGS.model;
+    }
+    merged.domain = DEFAULT_SETTINGS.domain;
+    return merged;
   } catch {
     return DEFAULT_SETTINGS;
   }

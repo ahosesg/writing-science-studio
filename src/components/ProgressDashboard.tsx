@@ -24,11 +24,11 @@ export function ProgressDashboard({ sessions, onDeleteSession }: ProgressDashboa
 
   return (
     <section>
-      <div className="page-header">
+      <div className="doc-top-bar">
         <div>
           <div className="eyebrow">MÓDULO C · PRÁTICA DELIBERADA</div>
-          <h1 className="page-title">Painel de Evolução &amp; Exportação Notion</h1>
-          <p className="page-desc">
+          <h1 className="doc-title">Painel de Evolução &amp; Exportação Notion</h1>
+          <p className="doc-subtitle">
             Acompanhe sua evolução em Macro, Meso e Microestrutura e exporte qualquer sessão no
             formato exato do modelo <strong>🧭 Prática de Competência</strong> do seu Segundo Cérebro.
           </p>
@@ -49,7 +49,7 @@ export function ProgressDashboard({ sessions, onDeleteSession }: ProgressDashboa
 
         <div className="surface">
           <div className="eyebrow">MÉDIA GERAL</div>
-          <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent-primary)' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--accent)' }}>
             {avg(sessions.map((s) => s.overallScore))}
             <span style={{ fontSize: '0.95rem', color: 'var(--ink-muted)' }}> / 10</span>
           </div>
